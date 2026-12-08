@@ -10,7 +10,7 @@ SCPN Stellarator Core — README
 
 <div align="center">
   <img src="docs/assets/repo_header.png"
-       alt="SCPN Stellarator Core — Rotating Sections, Owned Truth">
+       alt="Non-planar coils surround the twisted magnetic surface of a stellarator.">
 </div>
 
 # SCPN Stellarator Core
@@ -23,6 +23,7 @@ SCPN Stellarator Core — README
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue.svg)](LICENSE)
 [![Commercial license available](https://img.shields.io/badge/Commercial_license-available-success.svg)](mailto:protoscience@anulum.li?subject=SCPN%20Stellarator%20Core%20Commercial%20License)
 [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/anulum)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-anulum-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/anulum)
 
 Governed device-family repository for stellarator-class fusion systems within
 the SCPN Reactor Systems Research Group. This repository is the designated
@@ -92,6 +93,77 @@ divertor layouts) and fuel-cycle choices are configuration facets of the
 stellarator family, not separate claims. No capability has reached any
 evidence-maturity state beyond `computational_prototype`.
 
+## Installation
+
+The package needs Python 3.12 or later and has no runtime dependencies. It is
+installed from this repository; it is not on PyPI yet.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install "scpn-stellarator-core @ git+https://github.com/anulum/scpn-stellarator-core.git@v0.1.0"
+```
+
+For an environment whose every download is checked against a hash, install
+from a checkout of the release tag. The build back-end comes from its own
+hash-locked set first, and the package is then built without build
+isolation, so pip fetches nothing unhashed:
+
+```bash
+git clone --branch v0.1.0 https://github.com/anulum/scpn-stellarator-core.git
+cd scpn-stellarator-core
+python -m pip install --require-hashes -r requirements-build.txt
+python -m pip install --no-build-isolation --no-deps .
+```
+
+## Quick start
+
+Validate a synthetic heliotron configuration and read its advisory
+consistency report, which compares the declared aspect ratio and
+volume-averaged beta with the stellarator bounds the configuration model
+declares. The parameter set describes no real machine; the registry pin
+is the one this repository binds to.
+
+```python
+from scpn_stellarator_core import configuration_from_record
+
+record = {
+    "identifier": "heliotron",
+    "geometry": {
+        "major_radius_m": 5.0,
+        "average_minor_radius_m": 0.5,
+        "field_periods": 5,
+        "rotational_transform": 1.0,
+    },
+    "coils": {"kind": "helical", "coil_count": 2, "auxiliary_coil_count": 4},
+    "limits": {
+        "field_on_axis_t": 2.5,
+        "volume_averaged_beta_percent": 3.0,
+        "flat_top_duration_s": 100.0,
+    },
+    "registry": {
+        "version": "1.0.0",
+        "digest_sha256": "786d9542ce76c56dd7748fa948b17efed6c073525e527ce90e6d5e29a2d00090",
+    },
+}
+configuration = configuration_from_record(record)
+print(configuration.digest_sha256())
+aspect = configuration.geometry.aspect_ratio
+findings = configuration.consistency_report()
+print(f"aspect ratio {aspect:.1f}, findings {len(findings)}")
+```
+
+It prints the configuration digest, the aspect ratio and the number of
+findings:
+
+```text
+d4554762e9057b76a06dedd8927401275be6bf3701e9e39e898fd552cca721bb
+aspect ratio 10.0, findings 0
+```
+
+`tests/test_readme_quick_start.py` runs this example and compares its output
+with the text above.
+
 ## Architecture
 
 The five-surface boundary (governing physics, driver and energy delivery,
@@ -135,8 +207,24 @@ REUSE 3.x (`REUSE.toml`).
 
 ## Citation
 
-Citation metadata is provided in [`CITATION.cff`](CITATION.cff). No release,
-version, or DOI exists yet; cite the repository state you inspected.
+Citation metadata is provided in [`CITATION.cff`](CITATION.cff). Version 0.1.0
+is the first release; its archive DOI is added here once Zenodo has issued it.
+
+<p align="center">
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/protoscience_logo.png" height="44" alt="PROTOSCIENCE">
+  </a>
+  <br><br>
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/anulum_logo.png" height="70" alt="ANULUM">
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/fortis_studio_logo.jpg" height="70" alt="Fortis Studio">
+  </a>
+  <br>
+  <em>Developed by <a href="https://www.anulum.li">ANULUM</a> / Fortis Studio under PROTOSCIENCE</em>
+</p>
 
 ## Text and data mining reservation
 

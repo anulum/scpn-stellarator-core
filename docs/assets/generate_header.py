@@ -6,23 +6,23 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Stellarator Core — repository header artwork generator
 
-"""Generate the three README header images (1280x640) for this repository.
+"""Generate the two alternative header images (1280x640) for this repository.
 
-Every image is original generated artwork derived from this repository's
-own domain surface — the three owned registry identifiers, the
-coil-class invariant enforced by the configuration model, and the
-declared field-period/rotational-transform geometry — never from any
-equilibrium solver. The right-hand text panel states only facts backed
-by the repository itself.
+Both images are original generated artwork derived from this repository's
+own domain surface — the coil-class invariant enforced by the
+configuration model and the declared field-period/rotational-transform
+geometry — never from any equilibrium solver. The right-hand text panel
+states only facts backed by the repository itself.
 
 Outputs (written next to this script):
 
-- ``repo_header.png`` — flux-surface cross-sections rotating across
-  half a field period (used by ``README.md``).
 - ``repo_header_coil_invariant.png`` — modular non-planar coils versus
   the continuous helical winding, the enforced coil-class split.
 - ``repo_header_rotational_transform.png`` — field lines of declared
   slope iota-bar on the unrolled magnetic surface.
+
+The README header image ``repo_header.png`` is supplied artwork, described
+by ``repo_header.xmp``; this script does not write it.
 
 Generation-time tooling only: requires ``numpy`` and ``matplotlib``,
 which are deliberately not part of the pinned development lock. Run as
@@ -206,69 +206,6 @@ def _save(fig: Any, plt: Any, name: str) -> None:
     print(f"generated {target}")
 
 
-def generate_rotating_sections() -> None:
-    """Generate ``repo_header.png``: sections across half a field period."""
-    plt = _pyplot()
-    fig = plt.figure(figsize=(WIDTH_IN, HEIGHT_IN), dpi=DPI, facecolor=BG)
-    ax = _art_axes(fig)
-    ax.set_xlim(0, 10)
-    ax.set_ylim(-2.6, 2.6)
-    angles = np.linspace(0.0, np.pi / FIELD_PERIODS, 4)
-    centres = [1.55, 3.85, 6.15, 8.45]
-    for angle, centre in zip(angles, centres, strict=True):
-        grid_x = np.linspace(centre - 1.5, centre + 1.5, 120)
-        grid_z = np.linspace(-2.2, 2.2, 120)
-        mesh_x, mesh_z = np.meshgrid(grid_x, grid_z)
-        rho = np.sqrt(((mesh_x - centre) / 1.1) ** 2 + (mesh_z / 1.5) ** 2)
-        ax.contourf(
-            mesh_x,
-            mesh_z,
-            np.exp(-rho * 2.2),
-            levels=20,
-            cmap=_glow_cmap(),
-            alpha=0.55,
-        )
-        bound_x, bound_z = rotating_section(angle)
-        for fraction in np.linspace(0.25, 1.0, 6):
-            outermost = fraction == 1.0
-            ax.plot(
-                centre + bound_x * fraction,
-                bound_z * fraction,
-                color=CYAN,
-                lw=1.9 if outermost else 0.6,
-                alpha=0.95 if outermost else 0.32,
-            )
-        ax.plot(centre, 0, ".", color=MAGENTA, ms=4, alpha=0.9)
-        degrees = angle * 180.0 / np.pi
-        ax.text(
-            centre,
-            -2.38,
-            f"φ = {degrees:.0f}°",
-            color=PROBE,
-            fontsize=8.5,
-            fontfamily="monospace",
-            ha="center",
-            alpha=0.9,
-        )
-    ax.annotate(
-        "",
-        xy=(9.55, 1.9),
-        xytext=(0.45, 1.9),
-        arrowprops={"arrowstyle": "->", "color": STEEL, "lw": 1.0, "alpha": 0.6},
-    )
-    ax.text(
-        5.0,
-        2.15,
-        f"one half field period · N_fp = {FIELD_PERIODS}",
-        color="#445566",
-        fontsize=8,
-        fontfamily="monospace",
-        ha="center",
-    )
-    _text_panel(fig, "Rotating Sections, Owned Truth")
-    _save(fig, plt, "repo_header.png")
-
-
 def generate_coil_invariant() -> None:
     """Generate ``repo_header_coil_invariant.png``: the coil-class split."""
     plt = _pyplot()
@@ -433,6 +370,5 @@ def generate_rotational_transform() -> None:
 
 
 if __name__ == "__main__":
-    generate_rotating_sections()
     generate_coil_invariant()
     generate_rotational_transform()
