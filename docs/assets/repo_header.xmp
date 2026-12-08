@@ -29,7 +29,7 @@ SCPN-STELLARATOR-CORE — README illustration metadata
           <rdf:li>AI-generated scientific illustration</rdf:li>
         </rdf:Bag>
       </dc:subject>
-      <dc:identifier>urn:sha256:abc194ef4ab943e1f58a56c674f68b406b954223cddf45544ae7f0226bfbe932</dc:identifier>
+      <dc:identifier>urn:sha256:01b04233e06852ff1c38373aacd70dc317531e001704d051324272cfa79840a9</dc:identifier>
       <dc:source>Original illustration urn:sha256:36271358c3edcbf5cd915847a1e02f2dce5fa73b4a6e953b27a4a87e4620ce50. Official white emblem urn:sha256:eb41d4bdf105d2deca838c3acb482d6966015824fe8d448a7da0b5f27c5fa596.</dc:source>
       <dc:type>Illustration</dc:type>
       <dc:format>image/png</dc:format>
