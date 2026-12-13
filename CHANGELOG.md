@@ -14,6 +14,11 @@ SCPN Stellarator Core — CHANGELOG
 
 ### Changed
 
+- Markdown and TOML files follow the new linters: table separator rows carry
+  spaces; e-mail addresses are autolinked; the NOTICE title is a heading;
+  repeated `Added` and `Changed` lists within a release section are one list (no
+  entry changed); TOML comments are aligned (`pyproject.toml`; the data are
+  unchanged).
 - The brand marks are those of the owner's 2026-12-08 brand kit: their
   metadata is the shared house set (title, author, description, copyright
   and licence, and the kit's name) instead of the editing tool's entries;
@@ -35,6 +40,15 @@ SCPN Stellarator Core — CHANGELOG
 
 ### Added
 
+- Supply-chain and CI hardening: every workflow job starts with the pinned
+  egress-hardening step; the security audit scans every requirements lock
+  with osv-scanner and runs the repository's own Semgrep rules
+  (`.semgrep.yml`) in a digest-pinned container without network; pull
+  requests get a dependency review. `tests/test_ci_hardening.py` keeps the
+  arrangement in place.
+- Lint hooks for YAML (yamllint), Markdown (markdownlint-cli2) and TOML
+  (taplo), and a conventional-commit form check at commit-msg beside the
+  trailer check.
 - `SECURITY-INSIGHTS.yml`, an OpenSSF Security Insights 2.2.0 document of the
   reporting route, the owner, the licence, the linked policies, the security
   tools the workflows run and the release distribution points, and
@@ -94,6 +108,15 @@ SCPN Stellarator Core — CHANGELOG
   `--no-deps`. Toolchain, action and interpreter pins move to their newest
   releases.
 
+- Studio portfolio descriptor schema ratified at version 1.1.0 after
+  downstream review, before any consumer adoption (1.0.0 superseded
+  unconsumed): canonical JSON Schema published in-repository with a strict
+  unknown-field policy, explicit source repository, nullable lifecycle
+  evidence pointer, nullable versioned control-intent reference, ratified
+  capability item shape, and a machine-protection object (independent
+  final-veto owner with availability `not_assessed`) replacing the former
+  boolean flag.
+
 ### Added
 
 - Installation and quick-start sections in the README; a test runs the
@@ -119,15 +142,6 @@ SCPN Stellarator Core — CHANGELOG
   fixture is regenerated from the public surface and re-pinned. All new
   members are declarations: no observation, phase, mapping, or control
   authority is created.
-
-### Fixed
-
-- Added the nullable `timing_uncertainty_s` channel member (always `null`;
-  no event-relative candidate is applicable) so the diagnostic-plan
-  channel shape matches the portfolio-uniform envelope 1.1.0 contract;
-  fixture regenerated and re-pinned.
-
-### Added
 
 - Local gate parity with the wider ecosystem: the pre-commit chain now
   also runs REUSE licensing compliance and a typographical checker
@@ -205,13 +219,9 @@ SCPN Stellarator Core — CHANGELOG
   SBOM, pre-commit, and Scorecard workflow definitions (read-only
   permissions; no publication or deployment workflows).
 
-### Changed
+### Fixed
 
-- Studio portfolio descriptor schema ratified at version 1.1.0 after
-  downstream review, before any consumer adoption (1.0.0 superseded
-  unconsumed): canonical JSON Schema published in-repository with a strict
-  unknown-field policy, explicit source repository, nullable lifecycle
-  evidence pointer, nullable versioned control-intent reference, ratified
-  capability item shape, and a machine-protection object (independent
-  final-veto owner with availability `not_assessed`) replacing the former
-  boolean flag.
+- Added the nullable `timing_uncertainty_s` channel member (always `null`;
+  no event-relative candidate is applicable) so the diagnostic-plan
+  channel shape matches the portfolio-uniform envelope 1.1.0 contract;
+  fixture regenerated and re-pinned.
