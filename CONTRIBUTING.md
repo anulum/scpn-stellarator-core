@@ -48,6 +48,10 @@ make venv      # hash-locked toolchain
 make lint typecheck validate docs
 ```
 
+The same toolchain is available as a development container
+(`.devcontainer/devcontainer.json`). A change that a reader can notice adds a
+fragment in [`changelog.d/`](changelog.d/README.md).
+
 Run focused tests for the changed behaviour and the applicable checks in
 `VALIDATION.md` before a local commit. Before an owner-authorised push, run
 `make test` and the complete `make preflight` sequence. Both Make and CI
