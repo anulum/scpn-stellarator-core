@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -26,6 +26,7 @@ from scpn_stellarator_core.parameters import (
     OperationalLimits,
     StellaratorGeometry,
     require_finite,
+    require_integer,
     require_positive,
 )
 
@@ -232,3 +233,21 @@ def test_a_refusal_states_the_field_and_its_bound(
     with pytest.raises(DeviceConfigurationError) as refusal:
         build()
     assert str(refusal.value) == message
+
+
+def test_a_truth_value_is_no_real_parameter() -> None:
+    """The finite guard refuses it in its own words and never converts it."""
+    for value in (True, False):
+        with pytest.raises(
+            DeviceConfigurationError, match=rf"^x: must be a number, got {value}$"
+        ):
+            require_finite("x", value)
+
+
+def test_a_count_is_a_whole_number() -> None:
+    """The integer guard returns the value and refuses everything else."""
+    assert require_integer("x", 3) == 3
+    for value in (True, False, 3.0, 2.5, "3", None):
+        with pytest.raises(DeviceConfigurationError) as refusal:
+            require_integer("x", cast("int", value))
+        assert str(refusal.value) == f"x: must be an integer, got {value!r}"

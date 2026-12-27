@@ -45,11 +45,39 @@ def require_finite(name: str, value: float) -> float:
     Raises
     ------
     DeviceConfigurationError
-        If ``value`` is NaN or infinite; non-finite input is rejected,
-        never clamped.
+        If ``value`` is a truth value, NaN or infinite; such input is
+        rejected, never converted or clamped.
     """
+    if isinstance(value, bool):
+        raise DeviceConfigurationError(f"{name}: must be a number, got {value!r}")
     if not math.isfinite(value):
         raise DeviceConfigurationError(f"{name}: must be finite, got {value!r}")
+    return value
+
+
+def require_integer(name: str, value: int) -> int:
+    """Return ``value`` when it is a whole number.
+
+    Parameters
+    ----------
+    name
+        Field name reported in the rejection message.
+    value
+        Value under validation.
+
+    Returns
+    -------
+    int
+        The validated value.
+
+    Raises
+    ------
+    DeviceConfigurationError
+        If ``value`` is a truth value or no integer; it is rejected, never
+        rounded.
+    """
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise DeviceConfigurationError(f"{name}: must be an integer, got {value!r}")
     return value
 
 
@@ -126,6 +154,7 @@ class StellaratorGeometry:
                 f"major_radius_m ({self.average_minor_radius_m!r} >= "
                 f"{self.major_radius_m!r})"
             )
+        require_integer("field_periods", self.field_periods)
         if self.field_periods < 1:
             raise DeviceConfigurationError(
                 f"field_periods: must be at least 1, got {self.field_periods!r}"
@@ -193,6 +222,8 @@ class CoilRealisation:
             raise DeviceConfigurationError(
                 f"kind: must be one of {COIL_REALISATIONS!r}, got {self.kind!r}"
             )
+        require_integer("coil_count", self.coil_count)
+        require_integer("auxiliary_coil_count", self.auxiliary_coil_count)
         if self.coil_count < 1:
             raise DeviceConfigurationError(
                 f"coil_count: must be at least 1, got {self.coil_count!r}"

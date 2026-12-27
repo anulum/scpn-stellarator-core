@@ -359,6 +359,8 @@ pytest_add_cli_args_test_selection = [
     "tests/test_configuration.py",
     "tests/test_parameters.py",
     "tests/test_parser_properties.py::test_a_real_field_refuses_a_whole_number_no_double_holds",
+    "tests/test_parser_properties.py::test_an_object_refuses_what_its_document_could_not_carry",
+    "tests/test_parser_properties.py::test_an_unknown_member_is_refused_in_every_object",
     "tests/test_parser_properties.py::test_a_whole_number_beyond_double_precision_is_refused",
     "tests/test_parser_properties.py::test_deep_nesting_is_refused_with_the_package_error",
 ]

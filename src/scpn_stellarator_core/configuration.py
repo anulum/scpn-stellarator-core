@@ -256,7 +256,9 @@ class DeviceConfiguration:
         return hashlib.sha256(self.canonical_bytes()).hexdigest()
 
 
-def _require_mapping(record: dict[str, Any], field: str) -> dict[str, Any]:
+def _require_mapping(
+    record: dict[str, Any], field: str, known: frozenset[str]
+) -> dict[str, Any]:
     """Return one required mapping field of a record.
 
     Parameters
@@ -265,6 +267,8 @@ def _require_mapping(record: dict[str, Any], field: str) -> dict[str, Any]:
         Parent mapping under inspection.
     field
         Key that must hold a mapping.
+    known
+        Exactly the members that the mapping may carry.
 
     Returns
     -------
@@ -274,11 +278,15 @@ def _require_mapping(record: dict[str, Any], field: str) -> dict[str, Any]:
     Raises
     ------
     DeviceConfigurationError
-        If the field is missing or not a mapping.
+        If the field is missing, is not a mapping or carries an unknown
+        member.
     """
     value = record.get(field)
     if not isinstance(value, dict):
         raise DeviceConfigurationError(f"{field}: must be an object")
+    unknown = sorted(set(value) - known)
+    if unknown:
+        raise DeviceConfigurationError(f"{field}: unknown fields {unknown!r}")
     return value
 
 
@@ -419,10 +427,31 @@ def configuration_from_record(record: Any) -> DeviceConfiguration:
     unknown = sorted(set(record) - known)
     if unknown:
         raise DeviceConfigurationError(f"record: unknown fields {unknown!r}")
-    geometry = _require_mapping(record, "geometry")
-    coils = _require_mapping(record, "coils")
-    limits = _require_mapping(record, "limits")
-    registry = _require_mapping(record, "registry")
+    geometry = _require_mapping(
+        record,
+        "geometry",
+        frozenset(
+            {
+                "major_radius_m",
+                "average_minor_radius_m",
+                "field_periods",
+                "rotational_transform",
+            }
+        ),
+    )
+    coils = _require_mapping(
+        record, "coils", frozenset({"kind", "coil_count", "auxiliary_coil_count"})
+    )
+    limits = _require_mapping(
+        record,
+        "limits",
+        frozenset(
+            {"field_on_axis_t", "volume_averaged_beta_percent", "flat_top_duration_s"}
+        ),
+    )
+    registry = _require_mapping(
+        record, "registry", frozenset({"version", "digest_sha256"})
+    )
     return DeviceConfiguration(
         identifier=_string(record, "identifier"),
         geometry=StellaratorGeometry(

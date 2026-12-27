@@ -318,3 +318,12 @@ def test_a_refusal_states_the_field_and_its_bound(
     with pytest.raises(DeviceConfigurationError) as refusal:
         build()
     assert str(refusal.value) == message
+
+
+def test_a_nested_object_names_its_unknown_member() -> None:
+    """The refusal says which object carries the member and what it is called."""
+    record = synthetic_configuration().to_record()
+    record["registry"]["zz"] = 1
+    with pytest.raises(DeviceConfigurationError) as refusal:
+        configuration_from_record(record)
+    assert str(refusal.value) == "registry: unknown fields ['zz']"
