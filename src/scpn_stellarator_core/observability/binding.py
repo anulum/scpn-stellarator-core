@@ -173,6 +173,11 @@ class CandidateProfile:
         -------
         tuple of str
             Evidence slot names fixed by the observability class.
+
+        Examples
+        --------
+        >>> len(APPLICABLE_CANDIDATES[0].required_evidence)
+        8
         """
         return _REQUIRED_EVIDENCE[self.observability_class]
 

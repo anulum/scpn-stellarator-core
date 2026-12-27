@@ -33,6 +33,8 @@ jobs:
         run: python -m pip install --require-hashes -r requirements-dev.txt
       - name: Tests with complete coverage
         run: pytest -q --cov=src --cov=tools --cov-branch --cov-fail-under=100
+      - name: Tests with every annotation of the package checked at run time
+        run: pytest -q --typeguard-packages=scpn_stellarator_core --typeguard-collection-check-strategy=ALL_ITEMS
   versions:
     name: Tests on CPython ${{ matrix.python }}
     runs-on: ubuntu-latest

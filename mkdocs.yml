@@ -30,6 +30,7 @@ extra_css:
 plugins: []
 nav:
   - Overview: index.md
+  - "Tutorial: a heliotron declaration": tutorials/heliotron.md
   - "Architecture": ARCHITECTURE.md
   - "CONTROL adapter specification": CONTROL_ADAPTER_SPECIFICATION.md
   - "Threat model": THREAT_MODEL.md

@@ -7,6 +7,7 @@ The rightsholder reserves text and data mining, including training and evaluatio
 ## Documentation
 
 - [Overview](index.md): scope and current status
+- [Tutorial: a heliotron declaration](tutorials/heliotron.md): one synthetic design from the configuration to its level-0 record
 - [Architecture](ARCHITECTURE.md)
 - [CONTROL adapter specification](CONTROL_ADAPTER_SPECIFICATION.md)
 - [Threat model](THREAT_MODEL.md)

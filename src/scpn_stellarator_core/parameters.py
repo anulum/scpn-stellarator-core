@@ -147,6 +147,11 @@ class StellaratorGeometry:
         float
             Ratio of major to average minor radius; always greater than
             one.
+
+        Examples
+        --------
+        >>> StellaratorGeometry(5.0, 0.5, 5, 1.0).aspect_ratio
+        10.0
         """
         return self.major_radius_m / self.average_minor_radius_m
 
