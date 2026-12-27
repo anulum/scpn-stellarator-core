@@ -243,7 +243,7 @@ class DeviceConfiguration:
             separators=(",", ":"),
             allow_nan=False,
         )
-        return (text + "\n").encode("utf-8")
+        return (text + "\n").encode()
 
     def digest_sha256(self) -> str:
         """Identify the exact parameter set.
@@ -491,7 +491,7 @@ def configuration_from_bytes(data: bytes) -> DeviceConfiguration:
 
     try:
         record = json.loads(
-            data.decode("utf-8"),
+            data.decode(),
             parse_constant=_reject_constant,
             parse_int=_whole_number,
             object_pairs_hook=_reject_duplicates,

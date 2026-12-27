@@ -15,6 +15,7 @@ any real machine.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -162,3 +163,72 @@ def test_invalid_limits_are_rejected(
     """Each limit violation is rejected with its field name."""
     with pytest.raises(DeviceConfigurationError, match=fragment):
         synthetic_limits(**overrides)
+
+
+def test_the_smallest_counts_and_a_low_beta_are_valid() -> None:
+    """One field period, one coil and a beta below one percent stay valid."""
+    assert synthetic_geometry(field_periods=1).field_periods == 1
+    coils = CoilRealisation(kind="helical", coil_count=1, auxiliary_coil_count=0)
+    assert coils.coil_count == 1
+    limits = synthetic_limits(volume_averaged_beta_percent=0.5)
+    assert limits.volume_averaged_beta_percent == 0.5
+
+
+@pytest.mark.parametrize(
+    ("build", "message"),
+    [
+        (lambda: require_positive("x", math.nan), "x: must be finite, got nan"),
+        (
+            lambda: synthetic_geometry(major_radius_m=0.0),
+            "major_radius_m: must be strictly positive, got 0.0",
+        ),
+        (
+            lambda: synthetic_geometry(average_minor_radius_m=-1.0),
+            "average_minor_radius_m: must be strictly positive, got -1.0",
+        ),
+        (
+            lambda: synthetic_geometry(average_minor_radius_m=6.0),
+            (
+                "average_minor_radius_m: must be strictly smaller than "
+                "major_radius_m (6.0 >= 5.0)"
+            ),
+        ),
+        (
+            lambda: synthetic_geometry(rotational_transform=math.nan),
+            "rotational_transform: must be finite, got nan",
+        ),
+        (
+            lambda: CoilRealisation(
+                kind="modular", coil_count=10, auxiliary_coil_count=-1
+            ),
+            "auxiliary_coil_count: must be non-negative, got -1",
+        ),
+        (
+            lambda: synthetic_limits(field_on_axis_t=0.0),
+            "field_on_axis_t: must be strictly positive, got 0.0",
+        ),
+        (
+            lambda: synthetic_limits(volume_averaged_beta_percent=math.nan),
+            "volume_averaged_beta_percent: must be finite, got nan",
+        ),
+        (
+            lambda: synthetic_limits(volume_averaged_beta_percent=10.5),
+            "volume_averaged_beta_percent: must be within (0, 10], got 10.5",
+        ),
+        (
+            lambda: synthetic_limits(flat_top_duration_s=math.inf),
+            "flat_top_duration_s: must be finite, got inf",
+        ),
+        (
+            lambda: synthetic_limits(flat_top_duration_s=-1.0),
+            "flat_top_duration_s: must be non-negative, got -1.0",
+        ),
+    ],
+)
+def test_a_refusal_states_the_field_and_its_bound(
+    build: Callable[[], object], message: str
+) -> None:
+    """The whole sentence of a refusal, because a reader has nothing else."""
+    with pytest.raises(DeviceConfigurationError) as refusal:
+        build()
+    assert str(refusal.value) == message

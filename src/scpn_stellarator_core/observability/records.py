@@ -700,7 +700,7 @@ def plan_from_bytes(data: bytes) -> DiagnosticPlan:
 
     try:
         record = json.loads(
-            data.decode("utf-8"),
+            data.decode(),
             parse_constant=_reject_constant,
             parse_int=_whole_number,
             object_pairs_hook=_reject_duplicates,

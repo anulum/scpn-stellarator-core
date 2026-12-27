@@ -145,6 +145,7 @@ verifies locally and in hosted CI.
 | `reusable-tests.yml` | tests with complete statement and branch coverage |
 | `compatibility.yml` | tests on Linux ARM64 and on the coming CPython |
 | `canary.yml` | weekly tests with the dependencies resolved to their lowest and newest versions |
+| `mutation.yml` | every changed operation, limit and message of the declared parameters makes a test fail |
 | `fuzz.yml` | changed documents fed to the three public parsers for a minute, and for half an hour every week |
 | `pre-commit.yml` | exact pre-commit parity |
 | `codeql.yml` | Python code scanning |
@@ -192,6 +193,11 @@ What is exercised, all under the 100 % statement-and-branch coverage gate:
   parser that refuses unknown fields.
 - A data-only pin equality check binding the model to the SPO reactor
   registry version and digest declared in `reactor-domain.json`.
+- Mutation tests change every operation of the parameter and
+  configuration classes; `mutation.yml` fails when a change passes the
+  tests. Changes that behave like the original are listed with their
+  reason in
+  [`tests/equivalent_mutants.txt`](tests/equivalent_mutants.txt).
 
 Bounded claims — what is NOT claimed:
 

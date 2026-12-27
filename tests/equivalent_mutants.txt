@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Stellarator Core — changes of the declared parameters that behave like the original
+#
+# mutation.yml fails when the changes that pass the tests are not exactly
+# these. A line enters only after a review shows that no input tells the
+# change from the original; the reason stands above it.
+
+# The classes of a configuration refuse every number that is not finite, so
+# json.dumps never meets one and allow_nan has no effect.
+scpn_stellarator_core.configuration.xǁDeviceConfigurationǁcanonical_bytes__mutmut_5
+scpn_stellarator_core.configuration.xǁDeviceConfigurationǁcanonical_bytes__mutmut_9
+scpn_stellarator_core.configuration.xǁDeviceConfigurationǁcanonical_bytes__mutmut_13

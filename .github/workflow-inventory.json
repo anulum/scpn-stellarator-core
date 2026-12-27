@@ -61,6 +61,15 @@
       "owner": "weekly tests against the lowest and the newest dependencies"
     },
     {
+      "file": "mutation.yml",
+      "kind": "standalone",
+      "category": 4,
+      "jobs": [
+        "parameters"
+      ],
+      "owner": "mutation tests of the declared parameters"
+    },
+    {
       "file": "fuzz.yml",
       "kind": "standalone",
       "category": 4,

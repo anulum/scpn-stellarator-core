@@ -252,3 +252,69 @@ def test_from_bytes_rejects_integer_spelling_of_a_real_field() -> None:
     assert data.count(canonical) == 1
     with pytest.raises(DeviceConfigurationError, match="non-canonical document"):
         configuration_from_bytes(data.replace(canonical, b'"major_radius_m":5'))
+
+
+def test_the_declared_bounds_themselves_raise_no_finding() -> None:
+    """An aspect ratio of 3 and a beta of 5 percent lie inside the bounds."""
+    configuration = synthetic_configuration(
+        average_minor_radius_m=5.0 / 3.0, volume_averaged_beta_percent=5.0
+    )
+    assert configuration.geometry.aspect_ratio == 3.0
+    assert configuration.consistency_report() == ()
+
+
+def test_a_finding_states_the_value_and_the_bound() -> None:
+    """The whole sentence of both findings, with their numbers."""
+    findings = synthetic_configuration(
+        average_minor_radius_m=2.0, volume_averaged_beta_percent=6.0
+    ).consistency_report()
+    assert [finding.message for finding in findings] == [
+        "aspect ratio 2.500 is below the declared stellarator aspect-ratio bound 3.0",
+        "volume-averaged beta 6.00 % exceeds the declared stellarator beta bound 5.0 %",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("build", "message"),
+    [
+        (
+            lambda: RegistryBinding(version="", digest_sha256="0" * 64),
+            "registry.version: must be non-empty",
+        ),
+        (
+            lambda: RegistryBinding(version="1.0.0", digest_sha256="ZZ"),
+            (
+                "registry.digest_sha256: must be 64 lowercase hexadecimal "
+                "characters, got 'ZZ'"
+            ),
+        ),
+        (
+            lambda: synthetic_configuration("stellarator", "helical"),
+            (
+                "identifier: stellarator requires a modular coil "
+                "realisation, got 'helical'"
+            ),
+        ),
+        (
+            lambda: configuration_from_bytes(b"[]\n"),
+            "record: must be an object",
+        ),
+        (
+            lambda: configuration_from_bytes(b"[" + b"9" * 309 + b"]\n"),
+            "record: a whole number beyond double precision is rejected",
+        ),
+        (
+            lambda: configuration_from_bytes(
+                synthetic_configuration().canonical_bytes() + b" "
+            ),
+            "record: non-canonical document is rejected",
+        ),
+    ],
+)
+def test_a_refusal_states_the_field_and_its_bound(
+    build: Callable[[], object], message: str
+) -> None:
+    """The whole sentence of a refusal, because a reader has nothing else."""
+    with pytest.raises(DeviceConfigurationError) as refusal:
+        build()
+    assert str(refusal.value) == message

@@ -40,3 +40,4 @@ dist/
 /crash-*
 /timeout-*
 /oom-*
+mutants/

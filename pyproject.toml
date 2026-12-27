@@ -40,6 +40,7 @@ dev = [
     "import-linter==2.18",
     "mkdocs-material==9.8.3",
     "mkdocs==1.6.1",
+    "mutmut==3.10.0",
     "mypy==2.5.0",
     "pre-commit==4.7.0",
     "pydoclint==0.12.1",
@@ -342,6 +343,25 @@ skip-checking-raises = true
 testpaths = ["tests", "src", "docs/tutorials"]
 addopts = "-q --strict-markers --doctest-modules --doctest-glob=docs/tutorials/*.md"
 filterwarnings = ["error"]
+
+# Every change of an operation, a limit or a message below must make a test
+# fail.
+[tool.mutmut]
+source_paths = ["src/"]
+only_mutate = [
+    "src/scpn_stellarator_core/configuration.py",
+    "src/scpn_stellarator_core/parameters.py",
+]
+also_copy = ["conftest.py", "tools"]
+timeout_constant = 40.0 # ends a change that hangs after ten minutes, never a slow machine
+pytest_add_cli_args = ["-p", "no:cacheprovider", "-p", "no:randomly"]
+pytest_add_cli_args_test_selection = [
+    "tests/test_configuration.py",
+    "tests/test_parameters.py",
+    "tests/test_parser_properties.py::test_a_real_field_refuses_a_whole_number_no_double_holds",
+    "tests/test_parser_properties.py::test_a_whole_number_beyond_double_precision_is_refused",
+    "tests/test_parser_properties.py::test_deep_nesting_is_refused_with_the_package_error",
+]
 
 [tool.coverage.run]
 branch = true
