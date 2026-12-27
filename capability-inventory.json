@@ -19,6 +19,6 @@
   "schema_version": "1.0.0",
   "source": {
     "manifest_path": "reactor-domain.json",
-    "manifest_sha256": "88621e8db2b454f9f21ba6e5f546de4ae48988da38ff93f5358e5a1d1c4c4f94"
+    "manifest_sha256": "0d1ddfa144b62030b2778ae364d42566018d18dc16ff49e7aad90c48b7684843"
   }
 }

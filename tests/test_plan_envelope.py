@@ -42,7 +42,7 @@ from scpn_stellarator_core.plan_envelope import (
 )
 
 FIXTURE = Path(__file__).parent / "data" / "plan_envelope_fixture.json"
-FIXTURE_SHA256 = "4cc94911b526d1220a3bd123d91a48603e9e134b9f7ef7b9e311fc65a38c6ba7"
+FIXTURE_SHA256 = "47197ffaa4677467f0f44779d1074ca761090b9d0c6959063ccba15ed22d8672"
 
 
 def fixture_document() -> dict[str, Any]:
