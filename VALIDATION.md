@@ -20,6 +20,9 @@ followed by the evidence record of each implemented capability.
 | Lint | `ruff check .` | all Python under `src/`, `tools/`, and `tests/` |
 | Format | `ruff format --check .` | same scope |
 | Docstrings | `pydoclint src tools tests conftest.py` | every documented parameter agrees with its signature |
+| Security rules | `bandit -q -c pyproject.toml -r src tools` | every rule except the two that report each use of `subprocess` with a fixed argument vector |
+| Import contracts | `lint-imports --no-cache --no-logo` | layers of the package and of its observability; no direct import of a CAD back-end or of a neighbouring repository |
+| Declared dependencies | `deptry src` | every import is declared and every declared dependency is used |
 | Typing | `mypy --strict src tools tests conftest.py` | zero errors, strict mode |
 | Second type checker | `basedpyright` | zero errors on the same files |
 | Tests + coverage | `pytest -q --cov=src --cov=tools --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of `src/` and `tools/`, in random order, with warnings as errors |
@@ -38,6 +41,18 @@ followed by the evidence record of each implemented capability.
 `make accessibility` checks every built page against WCAG 2.2 AA with axe. It
 needs Node.js and Chrome and is not part of the preflight; `docs.yml` runs it.
 | Installed wheel (CI only) | `python -I tools/installed_package_check.py --checkout <checkout>` in a clean environment holding only the built wheel | package imported from site-packages, `py.typed` shipped, metadata version and no runtime requirement, configuration/plan/envelope round trip and envelope verification through the installed parsers |
+
+### Dead-code review
+
+`make dead-code` and the static-analysis workflow print the report of vulture
+over `src/` and `tools/`. It is read by a person: a finding is
+wired, or kept with its reason, and nothing is removed automatically. The
+review of 2026-12-27 decided on these findings:
+
+| Finding | Decision |
+| --- | --- |
+| `DeviceConfiguration.consistency_report`, `DiagnosticPlan.consistency_report` | kept: public methods for the caller (ADR 0002), covered by the tests |
+| `FrameKind.MACHINE_CARTESIAN`, `SignalRole.AUXILIARY` | kept: values a declared plan may carry, read from a record by value |
 
 ## Workflow gates
 
