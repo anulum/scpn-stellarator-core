@@ -274,7 +274,15 @@ def build_gate_plan(root: Path) -> list[tuple[str, list[str] | None]]:
         ("dependencies", [str(bin_dir / "deptry"), "src"]),
         (
             "mypy",
-            [str(bin_dir / "mypy"), "--strict", "src", "tools", "tests", "conftest.py"],
+            [
+                str(bin_dir / "mypy"),
+                "--strict",
+                "src",
+                "tools",
+                "fuzz",
+                "tests",
+                "conftest.py",
+            ],
         ),
         ("basedpyright", [str(bin_dir / "basedpyright")]),
         (
@@ -283,6 +291,7 @@ def build_gate_plan(root: Path) -> list[tuple[str, list[str] | None]]:
                 str(bin_dir / "pydoclint"),
                 "src",
                 "tools",
+                "fuzz",
                 "tests",
                 "conftest.py",
             ],
