@@ -76,6 +76,7 @@ REQUIRED_PATHS = (
     "src/scpn_stellarator_core/parameters.py",
     "studio/portfolio-descriptor.json",
     "studio/portfolio-descriptor.schema.json",
+    "tools/data/spo-registry-release.json",
     "tools/preflight.py",
 )
 

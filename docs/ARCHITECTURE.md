@@ -93,6 +93,7 @@ contracts; nothing flows from this repository to an actuator.
 | `docs/adr/0001-repository-boundary.md` | boundary decision record |
 | `src/scpn_stellarator_core/` | the package: configuration, observability and plan envelope |
 | `tools/` | validators, derivation tools, preflight orchestrator |
+| `tools/data/spo-registry-release.json` | canonical record of the registry release that this repository uses |
 | `tests/` | statement- and branch-complete tests for `src/` and `tools/` |
 | `.github/workflows/` | read-only CI definitions (no publication) |
 
@@ -110,7 +111,10 @@ contracts; nothing flows from this repository to an actuator.
   registry upgrade is a reviewed contract change, never a silent re-pin.
   `spo_registry.source_path` is the path of the registry in its repository,
   <https://github.com/anulum/scpn-phase-orchestrator>; the digest is the one
-  of the canonical registry record, not of the file.
+  of the canonical registry record, not of the file. The record is
+  `tools/data/spo-registry-release.json`. The validator keeps the project, its
+  configurations and the release as reviewed constants and refuses every other
+  selection, with and without the portfolio map (`VALIDATION.md`).
 
 ## What would change this architecture
 
