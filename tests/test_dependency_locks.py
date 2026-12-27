@@ -11,13 +11,17 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 LOCKS = sorted(REPO.glob("requirements-*.txt"))
-INPUTS = sorted(REPO.glob("requirements-*.in"))
+PYLOCKS = sorted(REPO.glob("pylock*.toml"))
+PYPROJECT = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
+GROUPS: dict[str, list[Any]] = PYPROJECT["dependency-groups"]
 WORKFLOWS = sorted((REPO / ".github" / "workflows").glob("*.yml"))
 KERNEL_PIN = re.compile(
     r"scpn-reactor-kernels(?:\[[a-z,]+\])? @ "
@@ -71,10 +75,31 @@ def _entries(lock: Path) -> list[str]:
     return entries
 
 
-def test_locks_exist() -> None:
-    """The development and audit sets are locked."""
+def _pins(lock: Path) -> dict[str, str]:
+    """Return the exact pins of one lock.
+
+    Parameters
+    ----------
+    lock
+        Hash-locked requirement file.
+
+    Returns
+    -------
+    dict[str, str]
+        Version of each distribution under its normalised name.
+    """
+    return {
+        _normalise(match.group(1)): match.group(2)
+        for entry in _entries(lock)
+        if (match := PIN.match(entry.split(" \\", 1)[0]))
+    }
+
+
+def test_every_dependency_group_has_its_lock() -> None:
+    """Each group of pyproject.toml is compiled into the lock of its name."""
     names = {lock.name for lock in LOCKS}
-    assert {"requirements-dev.txt", "requirements-audit.txt"} <= names
+    assert {"test", "dev", "build", "audit"} <= set(GROUPS)
+    assert {f"requirements-{group}.txt" for group in GROUPS} <= names
 
 
 @pytest.mark.parametrize("lock", LOCKS, ids=lambda path: path.name)
@@ -88,25 +113,53 @@ def test_every_locked_requirement_carries_a_digest(lock: Path) -> None:
         assert "--hash=sha256:" in entry, head
 
 
-@pytest.mark.parametrize("lock", LOCKS, ids=lambda path: path.name)
+@pytest.mark.parametrize("lock", [*LOCKS, *PYLOCKS], ids=lambda path: path.name)
 def test_every_lock_is_regenerated_by_make(lock: Path) -> None:
     """``make lock`` writes every committed lock file."""
     makefile = (REPO / "Makefile").read_text(encoding="utf-8")
     assert f"> {lock.name}" in makefile, lock.name
 
 
-@pytest.mark.parametrize("source", INPUTS, ids=lambda path: path.name)
-def test_top_level_pins_are_locked_unchanged(source: Path) -> None:
-    """Each exact pin of a lock input is locked at the same version."""
-    lock = source.with_suffix(".txt")
-    locked = {
-        _normalise(match.group(1)): match.group(2)
-        for entry in _entries(lock)
-        if (match := PIN.match(entry.split(" \\", 1)[0]))
+@pytest.mark.parametrize("group", GROUPS)
+def test_group_pins_are_exact_and_locked_unchanged(group: str) -> None:
+    """Each tool of a group is pinned exactly and locked at the same version."""
+    locked = _pins(REPO / f"requirements-{group}.txt")
+    for requirement in GROUPS[group]:
+        if isinstance(requirement, dict):
+            included = _pins(REPO / f"requirements-{requirement['include-group']}.txt")
+            assert included.items() <= locked.items()
+            continue
+        match = PIN.match(requirement)
+        assert match, requirement
+        assert locked.get(_normalise(match.group(1))) == match.group(2), requirement
+
+
+@pytest.mark.parametrize("lock", PYLOCKS, ids=lambda path: path.name)
+def test_every_pylock_package_is_content_addressed(lock: Path) -> None:
+    """Each package names its commit, or a sha256 digest for every archive."""
+    document = tomllib.loads(lock.read_text(encoding="utf-8"))
+    assert document["lock-version"] == "1.0"
+    assert document["requires-python"] == PYPROJECT["project"]["requires-python"]
+    for package in document.get("packages", []):
+        if "vcs" in package:
+            assert re.fullmatch(r"[0-9a-f]{40}", package["vcs"]["commit-id"])
+            continue
+        archives = [*package.get("wheels", [])]
+        archives += [package["sdist"]] if "sdist" in package else []
+        assert archives, package["name"]
+        for archive in archives:
+            assert re.fullmatch(r"[0-9a-f]{64}", archive["hashes"]["sha256"])
+
+
+def test_the_runtime_lock_holds_exactly_the_declared_dependencies() -> None:
+    """The one runtime lock carries what the package declares, and nothing else."""
+    assert [lock.name for lock in PYLOCKS] == ["pylock.toml"]
+    document = tomllib.loads(PYLOCKS[0].read_text(encoding="utf-8"))
+    declared = PYPROJECT["project"].get("dependencies", [])
+    names = {
+        _normalise(re.split(r"[ \[@=<>~!;]", item, maxsplit=1)[0]) for item in declared
     }
-    for line in source.read_text(encoding="utf-8").splitlines():
-        if match := PIN.match(line.strip()):
-            assert locked.get(_normalise(match.group(1))) == match.group(2), line
+    assert {package["name"] for package in document.get("packages", [])} == names
 
 
 def test_kernel_archive_matches_the_declared_commit() -> None:
@@ -129,3 +182,10 @@ def test_workflows_install_only_from_locks(workflow: Path) -> None:
         command = line.strip().removeprefix("run: ")
         if "pip install" in command:
             assert ACCEPTED_INSTALL.search(command), command
+
+
+def test_dependabot_skips_the_derived_cad_lock() -> None:
+    """Dependabot never bumps a transitive pin of the derived CAD lock alone."""
+    config = (REPO / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+    if (REPO / "requirements-cad.txt").exists():
+        assert '- "requirements-cad.txt"' in config
