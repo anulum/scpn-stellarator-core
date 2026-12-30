@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from typing import Any, cast
+from typing import Any
 
 import pytest
 
@@ -249,5 +249,5 @@ def test_a_count_is_a_whole_number() -> None:
     assert require_integer("x", 3) == 3
     for value in (True, False, 3.0, 2.5, "3", None):
         with pytest.raises(DeviceConfigurationError) as refusal:
-            require_integer("x", cast("int", value))
+            require_integer("x", value)
         assert str(refusal.value) == f"x: must be an integer, got {value!r}"
