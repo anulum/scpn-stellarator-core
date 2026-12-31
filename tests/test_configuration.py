@@ -169,11 +169,15 @@ def test_from_record_field_type_violations() -> None:
         configuration_from_record(record)
     record = synthetic_configuration().to_record()
     record["geometry"]["field_periods"] = 2.5
-    with pytest.raises(DeviceConfigurationError, match="field_periods: must be"):
+    with pytest.raises(
+        DeviceConfigurationError, match=r"field_periods: must be an integer, got 2\.5"
+    ):
         configuration_from_record(record)
     record = synthetic_configuration().to_record()
     record["geometry"]["field_periods"] = True
-    with pytest.raises(DeviceConfigurationError, match="field_periods: must be"):
+    with pytest.raises(
+        DeviceConfigurationError, match=r"field_periods: must be an integer, got True"
+    ):
         configuration_from_record(record)
     record = synthetic_configuration().to_record()
     record["coils"]["kind"] = 5
