@@ -53,10 +53,10 @@ The same toolchain is available as a development container
 fragment in [`changelog.d/`](changelog.d/README.md).
 
 Run focused tests for the changed behaviour and the applicable checks in
-`VALIDATION.md` before a local commit. Before an owner-authorised push, run
-`make test` and the complete `make preflight` sequence. Both Make and CI
-include `src/` and `tools/` in the coverage denominator and use strict typing
-for `src/`, `tools/`, and `tests/`. Commits are atomic, descriptive, and
+`VALIDATION.md` before a local commit. The full suite runs in CI on every push;
+`make test` and `make preflight` run the same steps here when you want them.
+Both Make and CI include `src/` and `tools/` in the coverage denominator and use
+strict typing for `src/`, `tools/`, and `tests/`. Commits are atomic, descriptive, and
 staged by explicit pathspec. History is never rewritten.
 
 The `commit-msg` hook checks each new message for the `Seat:` trailer and
