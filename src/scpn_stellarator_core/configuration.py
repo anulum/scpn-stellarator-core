@@ -38,6 +38,7 @@ from scpn_stellarator_core.parameters import (
     CoilRealisation,
     OperationalLimits,
     StellaratorGeometry,
+    require_integer,
 )
 
 OWNED_CONFIGURATIONS: Final = ("heliotron", "stellarator", "torsatron")
@@ -370,10 +371,7 @@ def _integer(record: dict[str, Any], field: str) -> int:
     DeviceConfigurationError
         If the field is missing or not an integer.
     """
-    value = record.get(field)
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise DeviceConfigurationError(f"{field}: must be an integer, got {value!r}")
-    return value
+    return require_integer(field, record.get(field))
 
 
 def _string(record: dict[str, Any], field: str) -> str:
